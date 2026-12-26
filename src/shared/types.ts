@@ -17,10 +17,17 @@ export interface Zone {
   assignment: AppAssignment;
 }
 
+/**
+ * quad: 2x2 grid (4 zones). vertical: one vertical divider (2 zones, left/right).
+ * horizontal: one horizontal divider (2 zones, top/bottom).
+ */
+export type LayoutMode = 'quad' | 'vertical' | 'horizontal';
+
 export interface Layout {
   id: string;
   name: string;
   displayId: number | null;
+  mode: LayoutMode;
   zones: Zone[];
 }
 

@@ -1,6 +1,7 @@
 import Store from 'electron-store';
 import { randomUUID } from 'node:crypto';
-import type { Layout, Zone } from '../../shared/types';
+import type { Layout } from '../../shared/types';
+import { createZonesForMode } from '../../shared/layoutMath';
 
 interface StoreSchema {
   profiles: Layout[];
@@ -14,15 +15,6 @@ const store = new Store<StoreSchema>({
     activeProfileId: null
   }
 });
-
-function defaultZones(): Zone[] {
-  return [
-    { id: randomUUID(), rect: { x: 0, y: 0, width: 0.5, height: 0.5 }, assignment: null },
-    { id: randomUUID(), rect: { x: 0.5, y: 0, width: 0.5, height: 0.5 }, assignment: null },
-    { id: randomUUID(), rect: { x: 0, y: 0.5, width: 0.5, height: 0.5 }, assignment: null },
-    { id: randomUUID(), rect: { x: 0.5, y: 0.5, width: 0.5, height: 0.5 }, assignment: null }
-  ];
-}
 
 export function getProfiles(): Layout[] {
   return store.get('profiles');
@@ -38,7 +30,8 @@ export function getActiveProfile(): Layout {
     id: randomUUID(),
     name: 'Default',
     displayId: null,
-    zones: defaultZones()
+    mode: 'quad',
+    zones: createZonesForMode('quad')
   };
   store.set('profiles', [...profiles, fresh]);
   store.set('activeProfileId', fresh.id);

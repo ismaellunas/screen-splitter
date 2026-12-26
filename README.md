@@ -55,6 +55,20 @@ npm run build        # production build (main + preload + renderer)
 npm run dist          # build + package a Windows installer (NSIS) + portable exe
 ```
 
+### `npm run dist` must be run on Windows
+
+electron-builder's packaging/NSIS step itself is cross-platform and doesn't
+need Wine or any special tooling — it can run fine on macOS or Linux. The
+actual blocker is `node-window-manager`: it's a native addon with no prebuilt
+binaries, so it's compiled from source via `node-gyp` against a real
+Windows/MSVC toolchain every time it's installed. That compilation step can
+only produce a working Windows `.node` binary when it's run on Windows itself
+— there's no practical cross-compile path for it from macOS or Linux (unlike
+plain JS/Electron packaging). Concretely: `npm install` and `npm run dist`
+for this project need to happen on an actual Windows machine (e.g. the one
+driving the video wall), not on a Mac/Linux dev box, or the shipped build will
+be missing real window-control support.
+
 ## Known limitations
 
 - **Elevated apps**: moving/resizing a window belonging to a process running
